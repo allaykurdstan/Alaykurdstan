@@ -100,6 +100,8 @@ label.chk input{width:20px;height:20px;accent-color:var(--green)}
 .main{display:flex;flex-direction:column;min-height:100vh}
 .top{display:flex;align-items:center;gap:12px;padding:12px max(3vw,16px);border-bottom:1px solid var(--line);background:var(--card);position:sticky;top:0;z-index:5}
 .top h1{font-size:22px;margin:0;font-weight:800;flex:1;line-height:1.3}
+.top #backBtn{padding:4px 10px}
+.mtop{position:sticky;top:0;z-index:4;margin:-20px -20px 12px;padding:8px 10px;background:var(--card);border-bottom:1px solid var(--line);border-radius:16px 16px 0 0;display:flex}
 .who{display:flex;align-items:center;gap:10px;font-size:14px}
 .who .nm{display:grid;line-height:1.25;text-align:end}.who .nm small{color:var(--mute)}
 .banner{margin:12px max(3vw,16px) 0;padding:10px 14px;border-radius:10px;background:var(--amberbg);color:var(--amber);font-size:14px;font-weight:600}
@@ -268,6 +270,7 @@ const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return 
 let DEV=LS.get('pos_dev');if(!DEV){DEV=Math.random().toString(36).slice(2,8);LS.set('pos_dev',DEV)}
 const FINE=matchMedia('(pointer:fine)').matches;
 const ICON={
+back:'<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>',
 cam:'<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
 sell:'<svg viewBox="0 0 24 24"><path d="M3 5h2l2.4 10.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 8H6.2"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg>',
 products:'<svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>',
@@ -290,7 +293,9 @@ let PIDX=new Map(),BIDX=new Map();
 const PERMS=[['sell','فرۆشتن'],['disc','داشکاندن'],['debt','قەرز و کڕیاران'],['prod','زیادکردن و دەستکاریی کاڵا'],['stock','کۆگا: هێنان، ژماردن، بەها و جووڵە'],['rep','ڕاپۆرت، ئامار، داهات و هەڵوەشاندنەوەی پسوولە']];
 const can=k=>!k?true:!!ME&&(ME.role==='owner'||(k!=='owner'&&!!(ME.perms||{})[k]));
 const Qs=new Map();function serial(key,fn){const prev=Qs.get(key)||Promise.resolve();const next=prev.catch(()=>{}).then(fn);Qs.set(key,next);return next}
-function reindex(){PIDX=new Map(D.prod.map(p=>[p.id,p]));BIDX=new Map();for(const p of D.prod)(p.units||[]).forEach((u,i)=>{const b=nd(u.bc||'').trim();if(b)BIDX.set(b,{p,i})})}
+const bcKey=s=>nd(s).toUpperCase().replace(/[^0-9A-Z]/g,'').replace(/^0+(?=.)/,'');
+const findBC=s=>{const k=bcKey(s);return k?BIDX.get(k)||null:null};
+function reindex(){PIDX=new Map(D.prod.map(p=>[p.id,p]));BIDX=new Map();for(const p of D.prod)(p.units||[]).forEach((u,i)=>{const k=bcKey(u.bc||'');if(k&&!BIDX.has(k))BIDX.set(k,{p,i})})}
 const flat=bs=>{const o=[];for(const b of bs)for(const r of(b.list||[]))o.push({...r,_b:b.id});return o};
 function allSales(){const seen=new Set(),o=[];for(const s of flat([...D.salesB,...(D.oldB||[])]))if(!seen.has(s.id)){seen.add(s.id);o.push(s)}return o.sort((a,b)=>b.at-a.at)}
 function allMoves(){const o=[];for(const s of flat(D.salesB))for(const it of s.items||[])o.push({at:s.at,pid:it.pid,name:it.name,type:'sale',q:-it.q*it.f,byN:s.byN,note:'پسوولە '+s.no+(s.void?' (هەڵوەشاوە)':'')});for(const m of flat(D.movesB))o.push(m);return o.sort((a,b)=>b.at-a.at)}
@@ -312,12 +317,12 @@ function custTx(cid,a,k,ref){const b=db.batch();b.update(db.doc('customers/'+cid
 const mv=(p,type,q,note,extra)=>({id:rid(),at:Date.now(),pid:p.id,name:p.name,type,q:r3(q),by:ME.id,byN:ME.name,note:note||'',...(extra||{})});
 
 /* ---------- modals ---------- */
-const MODALS=[];
-function modal(html,opt){opt=opt||{};const back=document.createElement('div');back.className='mback'+(opt.back?' '+opt.back:'');back.innerHTML=`<div class="modal ${opt.wide?'wide':''} ${opt.cls||''}" role="dialog" aria-modal="true">${html}</div>`;document.body.appendChild(back);const m={el:back.querySelector('.modal'),close(){if(!back.isConnected)return;back.remove();const i=MODALS.indexOf(m);if(i>-1)MODALS.splice(i,1);opt.onClose&&opt.onClose();if(!MODALS.length&&VIEW==='sell'&&FINE)$('#scan')?.focus()}};back.addEventListener('mousedown',e=>{if(e.target===back)m.close()});back.addEventListener('click',e=>{if(e.target.closest('[data-close]'))m.close()});MODALS.push(m);const f=FINE&&m.el.querySelector('[autofocus]');if(f)setTimeout(()=>{if(!m.el.contains(document.activeElement))f.focus()},40);return m}
-function ask(msg,ok,danger){return new Promise(res=>{let done=false;const m=modal(`<h3>${esc(msg)}</h3><div class="acts"><button class="btn ${danger?'danger':'tag'}" data-ok>${esc(ok||'بەڵێ')}</button><button class="btn ghost" data-close>نەخێر</button></div>`,{onClose:()=>{if(!done)res(false)}});m.el.querySelector('[data-ok]').onclick=()=>{done=true;m.close();res(true)};setTimeout(()=>m.el.querySelector('[data-ok]').focus(),40)})}
+const MODALS=[];let IGN=0;const HPEND=[];
+function modal(html,opt){opt=opt||{};const back=document.createElement('div');back.className='mback'+(opt.back?' '+opt.back:'');back.innerHTML=`<div class="modal ${opt.wide?'wide':''} ${opt.cls||''}" role="dialog" aria-modal="true">${opt.cls==='cam'||opt.nobar?'':`<div class="mtop"><button type="button" class="btn sm ghost" data-close>${ICON.back}<span>گەڕانەوە</span></button></div>`}${html}</div>`;document.body.appendChild(back);const m={el:back.querySelector('.modal'),close(){if(!back.isConnected)return;if(m.h&&!m.viaPop){m.h=false;IGN++;try{history.back()}catch(e){IGN--}}back.remove();const i=MODALS.indexOf(m);if(i>-1)MODALS.splice(i,1);opt.onClose&&opt.onClose();if(!MODALS.length&&VIEW==='sell'&&FINE)$('#scan')?.focus()}};back.addEventListener('mousedown',e=>{if(e.target===back)m.close()});back.addEventListener('click',e=>{if(e.target.closest('[data-close]'))m.close()});MODALS.push(m);const hp=()=>{if(!back.isConnected||m.h)return;try{history.pushState({...(history.state||{}),m:MODALS.length},'',location.href);m.h=true}catch(e){}};if(IGN>0)HPEND.push(hp);else hp();const f=FINE&&m.el.querySelector('[autofocus]');if(f)setTimeout(()=>{if(!m.el.contains(document.activeElement))f.focus()},40);return m}
+function ask(msg,ok,danger){return new Promise(res=>{let done=false;const m=modal(`<h3>${esc(msg)}</h3><div class="acts"><button class="btn ${danger?'danger':'tag'}" data-ok>${esc(ok||'بەڵێ')}</button><button class="btn ghost" data-close>نەخێر</button></div>`,{nobar:true,onClose:()=>{if(!done)res(false)}});m.el.querySelector('[data-ok]').onclick=()=>{done=true;m.close();res(true)};setTimeout(()=>m.el.querySelector('[data-ok]').focus(),40)})}
 
 /* ---------- camera barcode scanner ---------- */
-const BFMT=['ean_13','ean_8','upc_a','upc_e','code_128','code_39','code_93','itf','codabar','qr_code','data_matrix'];
+const BFMT=['ean_13','ean_8','upc_a','upc_e','code_128','code_39','code_93','itf','codabar','qr_code','data_matrix','pdf417','aztec'];
 async function detector(){if(!('BarcodeDetector' in window))return null;try{const s=await BarcodeDetector.getSupportedFormats();const f=(s||[]).filter(x=>BFMT.includes(x));return f.length?new BarcodeDetector({formats:f}):null}catch(e){return null}}
 function loadZX(){return new Promise((res,rej)=>{if(window.ZXing)return res(window.ZXing);const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@zxing/library@0.20.0/umd/index.min.js';s.onload=()=>window.ZXing?res(window.ZXing):rej(new Error('zxing'));s.onerror=rej;document.head.appendChild(s)})}
 function camScan(opt){opt=opt||{};return new Promise(resolve=>{let stream=null,zx=null,stopped=false,last='',lastAt=0,tm=0;
@@ -403,11 +408,15 @@ const V={};const TITLES={sell:'فرۆشتن',products:'هەموو کاڵاکان
 const NAV=[['sell','فرۆشتن','sell'],['products','کاڵاکان',null],['debts','قەرز','debt'],['stock','کۆگا','stock'],['reports','ڕاپۆرت','rep'],['staff','شاگرد','owner']];
 function startApp(){
  root.innerHTML=`<div class="app"><nav class="rail"><div class="brand"><span class="tg">${ICON.products}</span><span id="shopName">${esc(D.set.shop||'دوکان')}</span></div><div class="nav">${NAV.filter(n=>can(n[2])).map(n=>`<a href="#${n[0]}" data-v="${n[0]}">${ICON[n[0]]}<span>${n[1]}</span><b class="dot" id="dot-${n[0]}"></b></a>`).join('')}</div><div class="foot">${LOCAL?'دۆخی تاقیکردنەوە':'داتا بە شێوەی ڕاستەوخۆ پاشەکەوت دەکرێت'}</div></nav>
- <div class="main"><header class="top"><h1 id="vt"></h1><div class="who"><span class="nm"><b>${esc(ME.name)}</b><small>${ME.role==='owner'?'خاوەن دوکان':'شاگرد'}</small></span><button class="btn sm ghost" data-act="logout" title="چوونەدەرەوە">${ICON.out}<span>دەرچوون</span></button></div></header>
+ <div class="main"><header class="top"><button class="btn sm ghost" id="backBtn" data-act="back" hidden>${ICON.back}<span>گەڕانەوە</span></button><h1 id="vt"></h1><div class="who"><span class="nm"><b>${esc(ME.name)}</b><small>${ME.role==='owner'?'خاوەن دوکان':'شاگرد'}</small></span><button class="btn sm ghost" data-act="logout" title="چوونەدەرەوە">${ICON.out}<span>دەرچوون</span></button></div></header>
  <div class="banner" id="banner">${LOCAL?'دۆخی تاقیکردنەوە: داتاکان تەنها لەم وێبگەڕەدا پاشەکەوت دەکرێن.':READONLY?'تۆ تەنها دەتوانیت ببینیت؛ خاوەنی پەڕەکە دەبێت ڕێگەی گۆڕانکاریت پێبدات.':''}</div><main id="view"></main></div></div>`;
  go((location.hash||'').slice(1));netBanner();
 }
-function go(v){if(!ME)return;const ok=NAV.filter(n=>can(n[2])).map(n=>n[0]);if(!ok.includes(v))v=ok[0];VIEW=v;$$('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));$('#vt').textContent=TITLES[v];const el=$('#view');el.innerHTML='';V[v].mount(el);V[v].update();navDots();if(location.hash!=='#'+v)try{history.replaceState(null,'','#'+v)}catch(e){}}
+function go(v){if(!ME)return;const ok=NAV.filter(n=>can(n[2])).map(n=>n[0]);if(!ok.includes(v))v=ok[0];if(v===VIEW&&$('#view')&&$('#view').childElementCount){backVis();return}VIEW=v;$$('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));$('#vt').textContent=TITLES[v];const el=$('#view');el.innerHTML='';V[v].mount(el);V[v].update();navDots();const st=history.state||{};if(location.hash!=='#'+v||st.v!==v)try{history.replaceState({...st,v,d:st.d||0},'','#'+v)}catch(e){}backVis();scrollTo(0,0)}
+function backVis(){const b=$('#backBtn');if(b)b.hidden=VIEW==='sell'&&!((history.state||{}).d>0)}
+function navTo(v){if(v===VIEW)return;try{history.pushState({v,d:((history.state||{}).d||0)+1},'','#'+v)}catch(e){location.hash=v;return}go(v)}
+addEventListener('popstate',()=>{if(IGN>0){IGN--;if(!IGN)HPEND.splice(0).forEach(f=>f());return}if(MODALS.length){const t=MODALS[MODALS.length-1];t.viaPop=true;t.close()}if(ME)go((location.hash||'#sell').slice(1))});
+document.addEventListener('click',e=>{const a=e.target.closest('.nav a[data-v]');if(!a)return;e.preventDefault();navTo(a.dataset.v)});
 addEventListener('hashchange',()=>{if(ME)go(location.hash.slice(1))});
 function navDots(){const low=D.prod.filter(p=>status(p)!=='ok').length;const d=$('#dot-products');if(d)d.textContent=low||'';const dd=$('#dot-debts');if(dd)dd.textContent=D.cust.filter(c=>(c.bal||0)>0).length||''}
 let rq=0;function refresh(){if(rq||!ME)return;rq=requestAnimationFrame(()=>{rq=0;if(!ME||!$('#view'))return;navDots();V[VIEW]&&V[VIEW].update()})}
@@ -421,12 +430,12 @@ function addItem(p,i,q){q=q||1;const u=p.units[i];if(!u)return;const ex=C.items.
  const need=C.items.filter(x=>x.pid===p.id).reduce((s,x)=>s+x.q*(p.units[x.u]?.f||1),0);
  if(need>(p.stock||0))toast('ئاگاداری: کۆگای «'+p.name+'» بەس نییە ('+fmtQty(p,p.stock||0)+')','warn');else toast('زیادکرا: '+p.name+' — '+fq(q)+' '+u.n);
  drawCart()}
-function scanEnter(raw){let v=nd(raw).trim();if(!v)return;let q=1;const m=v.match(/^(\d+(?:\.\d+)?)\s*[*x×]\s*(.+)$/);if(m){q=num(m[1]);v=m[2].trim()}
- const h=BIDX.get(v);const sc=$('#scan');const clear=()=>{sc.value='';drawResults()};
+function scanEnter(raw,quiet){let v=nd(raw).trim();if(!v)return;let q=1;const m=v.match(/^(\d+(?:\.\d+)?)\s*[*x×]\s*(.+)$/);if(m){q=num(m[1]);v=m[2].trim()}
+ const h=findBC(v);const sc=$('#scan');const clear=()=>{sc.value='';drawResults()};
  if(h){addItem(h.p,h.i,q);return clear()}
  const bc=D.prod.find(p=>String(p.code)===v);if(bc){addItem(bc,0,q);return clear()}
  const r=searchProds(v);if(r.length===1){addItem(r[0],0,q);return clear()}
- if(!r.length){toast('هیچ کاڵایەک نەدۆزرایەوە: '+v,'err');sc.select()}}
+ if(!r.length){if(!quiet&&can('prod')&&/^[0-9A-Za-z-]{4,}$/.test(v)){sc.value='';drawResults();ask('ئەم بارکۆدە تۆمار نەکراوە: '+v+'. کاڵایەکی نوێ بەم بارکۆدەوە زیاد بکەیت؟','زیادکردنی کاڵا').then(ok=>{if(ok)prodForm(null,{bc:v})})}else{toast('هیچ کاڵایەک نەدۆزرایەوە: '+v,'err');if(!quiet)sc.select()}}}
 V.sell={mount(el){
  el.innerHTML=`<div class="till"><div class="scan">${ICON.scan}<input id="scan" placeholder="بارکۆد لێبدە، یان ناو / ژمارەی کاڵا بنووسە" autocomplete="off" enterkeyhint="done" aria-label="گەڕان یان بارکۆد">${camBtn('data-act="camSell"')}</div>
  <section class="res"><p class="hint" id="rh"></p><div class="results" id="results"></div></section>
@@ -497,7 +506,7 @@ V.products={mount(el){
  el.innerHTML=`<div class="toolbar"><input class="in" id="pq" placeholder="گەڕان بە ناو، ژمارە یان بارکۆد" value="${esc(PF.q)}"><input class="in" id="pr" style="flex:0 1 230px" inputmode="numeric" placeholder="گەڕان بە نرخ: 2200، یان 1000 تا 5000" value="${esc(PF.pr)}"><select class="in" id="ps" style="flex:0 1 170px;width:auto"><option value="name">ڕیزکردن: ناو</option><option value="stock">کۆگا: کەم ← زۆر</option><option value="price">نرخ: هەرزان ← گران</option><option value="code">ژمارە</option></select>${camBtn('data-act="camFind"')+(can('prod')&&!READONLY?'<button class="btn tag" data-act="newProd">+ کاڵای نوێ</button>':'')}</div><div class="chips" id="pst" style="margin-bottom:12px"></div><div class="card" style="padding:6px 12px"><div class="tw" id="plist"></div></div>`;
  $('#ps').value=PF.sort;
  $('#pq').addEventListener('input',e=>{PF.q=e.target.value;drawProds()});$('#pr').addEventListener('input',e=>{PF.pr=e.target.value;drawProds()});$('#ps').addEventListener('change',e=>{PF.sort=e.target.value;drawProds()});
- $('#pq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const h=BIDX.get(nd(e.target.value).trim());if(h)prodSheet(h.p.id)}});
+ $('#pq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const h=findBC(nd(e.target.value).trim());if(h)prodSheet(h.p.id)}});
 },update(){drawProds()}};
 function drawProds(){if(!$('#plist'))return;const cnt={all:D.prod.length,low:D.prod.filter(p=>status(p)==='low').length,out:D.prod.filter(p=>status(p)==='out').length};
  $('#pst').innerHTML=[['all','هەموو کاڵاکان'],['low','کەمماوە'],['out','نەماوە']].map(([k,t])=>`<button class="chip ${PF.st===k?'on':''}" data-act="pst" data-k="${k}">${t}<b class="m">${cnt[k]}</b></button>`).join('');
@@ -528,14 +537,14 @@ function prodForm(p,pre){const isNew=!p;const units=p?p.units.map(u=>({...u})):[
  drawU();
  el.addEventListener('input',e=>{const t=e.target;if(t.dataset.k){units[+t.dataset.i][t.dataset.k]=t.value;if(t.dataset.k==='n')drawSel()}});
  el.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input')){e.preventDefault();const ins=$$('input:not([readonly])',form);const i=ins.indexOf(e.target);if(ins[i+1])ins[i+1].focus()}});
- el.addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;if(b.dataset.l==='uAdd'){units.push({n:'کارتۆن',f:'',bc:'',p:''});drawU();$$('#urows .urow',el).pop().querySelector('[data-k="f"]').focus()}if(b.dataset.l==='uDel'){units.splice(+b.dataset.i,1);drawU()}if(b.dataset.l==='cam'){const i=+b.dataset.i;camScan({title:'بارکۆدی «'+(units[i].n||'یەکە')+'»'}).then(c=>{if(!c)return;const h=BIDX.get(c);if(h&&h.p.id!==p?.id)toast('ئەم بارکۆدە بۆ «'+h.p.name+'» بەکارهاتووە','err');units[i].bc=c;drawU()})}});
+ el.addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;if(b.dataset.l==='uAdd'){units.push({n:'کارتۆن',f:'',bc:'',p:''});drawU();$$('#urows .urow',el).pop().querySelector('[data-k="f"]').focus()}if(b.dataset.l==='uDel'){units.splice(+b.dataset.i,1);drawU()}if(b.dataset.l==='cam'){const i=+b.dataset.i;camScan({title:'بارکۆدی «'+(units[i].n||'یەکە')+'»'}).then(c=>{if(!c)return;const h=findBC(c);if(h&&h.p.id!==p?.id)toast('ئەم بارکۆدە بۆ «'+h.p.name+'» بەکارهاتووە','err');units[i].bc=c;drawU()})}});
  form.onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(form));const err=t=>{$('#pe',el).textContent=t};
   const name=f.name.trim();if(!name)return err('ناوی کاڵا بنووسە');
   const code=parseInt(nd(f.code),10)||nextCode();if(D.prod.some(x=>x.id!==p?.id&&+x.code===code))return err('ئەم ژمارەیە بۆ کاڵایەکی تر بەکارهاتووە');
   const us=units.map((u,i)=>({n:String(u.n).trim(),f:i===0?1:num(u.f),bc:nd(u.bc).trim(),p:num(u.p)}));
   for(const[i,u]of us.entries()){if(!u.n)return err('ناوی یەکەی '+(i+1)+' بنووسە');if(i&&!(u.f>0))return err('بنووسە «'+u.n+'» چەند '+us[0].n+'ی تێدایە');if(!(u.p>0))return err('نرخی فرۆشتنی «'+u.n+'» بنووسە')}
-  const bcs=us.map(u=>u.bc).filter(Boolean);if(new Set(bcs).size!==bcs.length)return err('دوو یەکە هەمان بارکۆدیان هەیە');
-  for(const b of bcs){const h=BIDX.get(b);if(h&&h.p.id!==p?.id)return err('بارکۆدی '+b+' بۆ «'+h.p.name+'» بەکارهاتووە')}
+  const bcs=us.map(u=>u.bc).filter(Boolean);if(new Set(bcs.map(bcKey)).size!==bcs.length)return err('دوو یەکە هەمان بارکۆدیان هەیە');
+  for(const b of bcs){const h=findBC(b);if(h&&h.p.id!==p?.id)return err('بارکۆدی '+b+' بۆ «'+h.p.name+'» بەکارهاتووە')}
   const cu=+f.costU||0,mu=+f.minU||0;const body={code,name,cat:f.cat.trim(),base:us[0].n,units:us,cost:r3(num(f.cost)/(us[cu]?.f||1)),min:r3(num(f.min)*(us[mu]?.f||1)),upd:Date.now()};
   const btn=form.querySelector('.btn.tag');btn.disabled=true;
   try{const b=db.batch();if(isNew){const id=rid();const q=r3(num(f.qty)*(us[+f.qtyU||0]?.f||1));b.set(db.doc('products/'+id),{...body,stock:q,at:Date.now()});if(q)toBucket(b,'moves',mv({id,name},'in',q,'بڕی سەرەتا'));toast('کاڵا زیادکرا: '+name)}
@@ -543,9 +552,9 @@ function prodForm(p,pre){const isNew=!p;const units=p?p.units.map(u=>({...u})):[
   catch(x){btn.disabled=false;errToast(x)}}}
 const MT={in:['هێنان','ok'],sale:['فرۆشتن','gray'],adj:['ژماردنەوە','low'],void:['گەڕاندنەوە','out']};
 const mvLabel=t=>`<span class="bd ${(MT[t]||['',''])[1]}">${(MT[t]||[t])[0]}</span>`;
-function prodPick(title,cb){const m=modal(`<h3>${esc(title)}</h3><div class="bcw"><input class="in" id="ppq" placeholder="ناو، ژمارە یان بارکۆد لێبدە" autofocus autocomplete="off">${camBtn('data-l="cam"')}</div><div class="clist" id="ppl"></div>`);m.el.querySelector('[data-l="cam"]').onclick=()=>camScan().then(c=>{if(!c)return;const h=BIDX.get(c);if(h){m.close();cb(h.p,h.i)}else{const q=$('#ppq',m.el);if(q){q.value=c;q.dispatchEvent(new Event('input'))}toast('ئەم بارکۆدە تۆمار نەکراوە','warn')}});const q=$('#ppq',m.el);
+function prodPick(title,cb){const m=modal(`<h3>${esc(title)}</h3><div class="bcw"><input class="in" id="ppq" placeholder="ناو، ژمارە یان بارکۆد لێبدە" autofocus autocomplete="off">${camBtn('data-l="cam"')}</div><div class="clist" id="ppl"></div>`);m.el.querySelector('[data-l="cam"]').onclick=()=>camScan().then(c=>{if(!c)return;const h=findBC(c);if(h){m.close();cb(h.p,h.i)}else{const q=$('#ppq',m.el);if(q){q.value=c;q.dispatchEvent(new Event('input'))}toast('ئەم بارکۆدە تۆمار نەکراوە','warn')}});const q=$('#ppq',m.el);
  const draw=()=>{$('#ppl',m.el).innerHTML=searchProds(q.value).slice(0,50).map(p=>`<button class="crow" data-l="pick" data-id="${esc(p.id)}"><b>${esc(p.name)}</b><span class="sub m">#${esc(p.code)}</span><span class="sub">${esc(fmtQty(p,p.stock||0))}</span></button>`).join('')||'<p class="empty">هیچ کاڵایەک نییە</p>'};
- q.addEventListener('input',draw);q.addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();const v=nd(q.value).trim();const h=BIDX.get(v);if(h){m.close();return cb(h.p,h.i)}const r=searchProds(v);if(r.length===1){m.close();cb(r[0],null)}});
+ q.addEventListener('input',draw);q.addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();const v=nd(q.value).trim();const h=findBC(v);if(h){m.close();return cb(h.p,h.i)}const r=searchProds(v);if(r.length===1){m.close();cb(r[0],null)}});
  m.el.addEventListener('click',e=>{const b=e.target.closest('[data-l="pick"]');if(b){m.close();cb(PIDX.get(b.dataset.id),null)}});draw()}
 function stockIn(pid){if(!pid)return prodPick('هێنانی کاڵا بۆ کۆگا',(p,i)=>stockInForm(p,i));stockInForm(PIDX.get(pid),null)}
 function stockInForm(p,ui){if(!p)return;const big=ui??p.units.reduce((b,u,i)=>u.f>p.units[b].f?i:b,0);
@@ -649,6 +658,7 @@ function staffForm(a){const isNew=!a,own=a&&a.role==='owner';const pm=a?.perms||
 /* ---------- event wiring ---------- */
 const WR=new Set(['checkout','newProd','editProd','delProd','stockIn','adjust','newCust','payCust','addDebt','editCust','voidSale','newStaff','editStaff','allDebt']);
 const ACT={logout:()=>logout(),
+ back:()=>{if(((history.state||{}).d||0)>0)history.back();else if(VIEW!=='sell'){try{history.replaceState({v:'sell',d:0},'','#sell')}catch(e){}go('sell')}},
  add:b=>{const p=PIDX.get(b.dataset.id);if(p)addItem(p,+b.dataset.u)},
  inc:b=>{const x=C.items[+b.dataset.i];if(x){x.q=r3(x.q+1);drawCart()}},
  dec:b=>{const x=C.items[+b.dataset.i];if(x){x.q=r3(x.q-1);if(x.q<=0)C.items.splice(+b.dataset.i,1);drawCart()}},
@@ -656,8 +666,8 @@ const ACT={logout:()=>logout(),
  clearCart:async()=>{if(C.items.length&&await ask('پسوولەکە بەتاڵ بکرێتەوە؟','بەتاڵکردن',true)){resetCart();$('#disc').value='';$('#dt').value='a';$('#paid').value='';drawCart()}},
  pickCust:()=>pickCustomer(),allDebt:()=>{C.paid='0';$('#paid').value='0';drawTotals(true)},checkout:()=>checkout(),
  newProd:()=>prodForm(null),
- camSell:()=>camScan({continuous:true,title:'فرۆشتن بە کامێرا',onCode:c=>{const h=BIDX.get(c);scanEnter(c);return h?'✓ '+h.p.name+' — '+h.p.units[h.i].n:'✗ نەدۆزرایەوە: '+c}}),
- camFind:()=>camScan({title:'گەڕان بە بارکۆد'}).then(c=>{if(!c)return;const h=BIDX.get(c);if(h)return prodSheet(h.p.id);if(can('prod')){toast('ئەم بارکۆدە تۆمار نەکراوە: کاڵای نوێ دروست بکە','warn');prodForm(null,{bc:c})}else{PF.q=c;$('#pq').value=c;drawProds();toast('ئەم بارکۆدە تۆمار نەکراوە','warn')}}),openProd:b=>prodSheet(b.dataset.id),editProd:b=>{MODALS.slice().forEach(x=>x.close());prodForm(PIDX.get(b.dataset.id))},
+ camSell:()=>camScan({continuous:true,title:'فرۆشتن بە کامێرا',onCode:c=>{const h=findBC(c);scanEnter(c,true);return h?'✓ '+h.p.name+' — '+h.p.units[h.i].n:'✗ نەدۆزرایەوە: '+c}}),
+ camFind:()=>camScan({title:'گەڕان بە بارکۆد'}).then(c=>{if(!c)return;const h=findBC(c);if(h)return prodSheet(h.p.id);if(can('prod')){toast('ئەم بارکۆدە تۆمار نەکراوە: کاڵای نوێ دروست بکە','warn');prodForm(null,{bc:c})}else{PF.q=c;$('#pq').value=c;drawProds();toast('ئەم بارکۆدە تۆمار نەکراوە','warn')}}),openProd:b=>prodSheet(b.dataset.id),editProd:b=>{MODALS.slice().forEach(x=>x.close());prodForm(PIDX.get(b.dataset.id))},
  delProd:async b=>{const p=PIDX.get(b.dataset.id);if(!p)return;if(!await ask('«'+p.name+'» بسڕدرێتەوە؟ ئەم کارە ناگەڕێتەوە.','سڕینەوە',true))return;db.doc('products/'+p.id).delete().catch(errToast);MODALS.slice().forEach(x=>x.close());toast('سڕایەوە')},
  stockIn:b=>{MODALS.slice().forEach(x=>x.close());stockIn(b.dataset.id)},adjust:b=>{MODALS.slice().forEach(x=>x.close());adjust(b.dataset.id)},
  pst:b=>{PF.st=b.dataset.k;drawProds()},
@@ -667,6 +677,14 @@ const ACT={logout:()=>logout(),
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const f=ACT[b.dataset.act];if(!f)return;e.stopPropagation();if(READONLY&&WR.has(b.dataset.act))return toast('تۆ تەنها دەتوانیت ببینیت','err');f(b,e)});
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset.ch==='cq'){const x=C.items[+t.dataset.i];if(!x)return;x.q=num(t.value);const p=PIDX.get(x.pid);const lt=$('#lt'+t.dataset.i);if(lt&&p)lt.textContent=money(p.units[x.u].p*x.q);drawTotals()}});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.ch==='cu'){const x=C.items[+t.dataset.i];if(x){x.u=+t.value;drawCart()}}if(t.dataset.ch==='cq'){const x=C.items[+t.dataset.i];if(x&&!(x.q>0)){C.items.splice(+t.dataset.i,1)}drawCart()}});
+const KB=new WeakMap();
+const isScanField=t=>t&&t.matches&&t.matches('#scan,#pq,#ppq,[data-k="bc"]');
+const keyCh=c=>/^Key[A-Z]$/.test(c)?c.slice(3):/^(Digit|Numpad)[0-9]$/.test(c)?c.slice(-1):c==='Minus'||c==='NumpadSubtract'?'-':c==='Period'||c==='NumpadDecimal'?'.':c==='Slash'||c==='NumpadDivide'?'/':c==='NumpadMultiply'?'*':'';
+document.addEventListener('keydown',e=>{const t=e.target;if(!isScanField(t))return;const now=performance.now();let b=KB.get(t);
+ if(e.key==='Enter'){if(b&&b.s.length>=4&&b.fast>=b.s.length-2&&/[^\x00-\x7F٠-٩۰-۹]/.test(t.value))t.value=t.value.slice(0,b.start)+b.s;KB.delete(t);return}
+ const ch=e.shiftKey&&e.code==='Digit8'?'*':keyCh(e.code||'');if(!ch){if(e.key&&e.key.length===1)KB.delete(t);return}
+ if(!b||now-b.last>300){b={s:'',fast:0,last:now,start:t.value.length};KB.set(t,b)}else if(now-b.last<45)b.fast++;
+ b.s+=ch;b.last=now},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&MODALS.length){MODALS[MODALS.length-1].close();return}
  if(!ME||VIEW!=='sell'||MODALS.length)return;const a=document.activeElement;if(a&&a.matches('input,select,textarea,[contenteditable]'))return;if(e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey)$('#scan')?.focus()});
 init();
