@@ -101,6 +101,9 @@ label.chk input{width:20px;height:20px;accent-color:var(--green)}
 .top{display:flex;align-items:center;gap:12px;padding:12px max(3vw,16px);border-bottom:1px solid var(--line);background:var(--card);position:sticky;top:0;z-index:5}
 .top h1{font-size:22px;margin:0;font-weight:800;flex:1;line-height:1.3}
 .top #backBtn{padding:4px 10px}
+.acc{display:flex;gap:14px;align-items:center;margin-bottom:6px}.acc .av{width:52px;height:52px;border-radius:50%;background:var(--tag);color:var(--tagink);display:grid;place-items:center;font-size:22px;font-weight:800;flex:none}
+.linkbtn{background:none;border:0;padding:0;color:var(--green);text-decoration:underline;cursor:pointer;font:inherit;font-weight:700}
+:root[data-theme=dark] .linkbtn{color:var(--tag)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .linkbtn{color:var(--tag)}}
 .mtop{position:sticky;top:0;z-index:4;margin:-20px -20px 12px;padding:8px 10px;background:var(--card);border-bottom:1px solid var(--line);border-radius:16px 16px 0 0;display:flex}
 .who{display:flex;align-items:center;gap:10px;font-size:14px}
 .who .nm{display:grid;line-height:1.25;text-align:end}.who .nm small{color:var(--mute)}
@@ -271,6 +274,8 @@ let DEV=LS.get('pos_dev');if(!DEV){DEV=Math.random().toString(36).slice(2,8);LS.
 const FINE=matchMedia('(pointer:fine)').matches;
 const ICON={
 back:'<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>',
+settings:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+key:'<svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 8.2-8.2M17 6l2 2M15 8l2 2"/></svg>',
 cam:'<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
 sell:'<svg viewBox="0 0 24 24"><path d="M3 5h2l2.4 10.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 8H6.2"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg>',
 products:'<svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>',
@@ -401,18 +406,18 @@ function showLogin(){
  $('#fp').onclick=()=>{const em=$('#af').elements.email.value.trim();if(!em){$('#ae').textContent='سەرەتا ئیمەیڵەکەت بنووسە';return}auth.sendPasswordResetEmail(em).then(()=>{$('#ae').textContent='';toast('ئیمەیڵێکی گۆڕینی پاسوۆرد نێردرا بۆ '+em)}).catch(x=>{$('#ae').textContent=authErr(x)})};
  $('#af').onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));const b=e.target.querySelector('button');b.disabled=true;$('#ae').textContent='';
   try{await auth.signInWithEmailAndPassword(f.email.trim().toLowerCase(),f.pw)}catch(x){b.disabled=false;$('#ae').textContent=authErr(x)}}}
-function logout(){closeAll();resetCart();if(auth)auth.signOut()}
+function logout(){closeAll();resetCart();setTimeout(()=>{try{history.replaceState({},'',location.pathname+location.search)}catch(e){}VIEW='sell';if(auth)auth.signOut()},60)}
 
 /* ---------- shell + routing ---------- */
-const V={};const TITLES={sell:'فرۆشتن',products:'هەموو کاڵاکان',debts:'قەرز و قەرزارەکان',stock:'کۆگا: بەها و جووڵە',reports:'ڕاپۆرت، ئامار و داهات',staff:'شاگردەکان و ڕێکخستن'};
-const NAV=[['sell','فرۆشتن','sell'],['products','کاڵاکان',null],['debts','قەرز','debt'],['stock','کۆگا','stock'],['reports','ڕاپۆرت','rep'],['staff','شاگرد','owner']];
+const V={};const TITLES={sell:'فرۆشتن',products:'هەموو کاڵاکان',debts:'قەرز و قەرزارەکان',stock:'کۆگا: بەها و جووڵە',reports:'ڕاپۆرت، ئامار و داهات',settings:'ڕێکخستن'};
+const NAV=[['sell','فرۆشتن','sell'],['products','کاڵاکان',null],['debts','قەرز','debt'],['stock','کۆگا','stock'],['reports','ڕاپۆرت','rep'],['settings','ڕێکخستن',null]];
 function startApp(){
  root.innerHTML=`<div class="app"><nav class="rail"><div class="brand"><span class="tg">${ICON.products}</span><span id="shopName">${esc(D.set.shop||'دوکان')}</span></div><div class="nav">${NAV.filter(n=>can(n[2])).map(n=>`<a href="#${n[0]}" data-v="${n[0]}">${ICON[n[0]]}<span>${n[1]}</span><b class="dot" id="dot-${n[0]}"></b></a>`).join('')}</div><div class="foot">${LOCAL?'دۆخی تاقیکردنەوە':'داتا بە شێوەی ڕاستەوخۆ پاشەکەوت دەکرێت'}</div></nav>
- <div class="main"><header class="top"><button class="btn sm ghost" id="backBtn" data-act="back" hidden>${ICON.back}<span>گەڕانەوە</span></button><h1 id="vt"></h1><div class="who"><span class="nm"><b>${esc(ME.name)}</b><small>${ME.role==='owner'?'خاوەن دوکان':'شاگرد'}</small></span><button class="btn sm ghost" data-act="logout" title="چوونەدەرەوە">${ICON.out}<span>دەرچوون</span></button></div></header>
+ <div class="main"><header class="top"><button class="btn sm ghost" id="backBtn" data-act="back" hidden>${ICON.back}<span>گەڕانەوە</span></button><h1 id="vt"></h1><div class="who"><span class="nm"><b>${esc(ME.name)}</b><small>${ME.role==='owner'?'خاوەن دوکان':'شاگرد'}</small></span></div></header>
  <div class="banner" id="banner">${LOCAL?'دۆخی تاقیکردنەوە: داتاکان تەنها لەم وێبگەڕەدا پاشەکەوت دەکرێن.':READONLY?'تۆ تەنها دەتوانیت ببینیت؛ خاوەنی پەڕەکە دەبێت ڕێگەی گۆڕانکاریت پێبدات.':''}</div><main id="view"></main></div></div>`;
  go((location.hash||'').slice(1));netBanner();
 }
-function go(v){if(!ME)return;const ok=NAV.filter(n=>can(n[2])).map(n=>n[0]);if(!ok.includes(v))v=ok[0];if(v===VIEW&&$('#view')&&$('#view').childElementCount){backVis();return}VIEW=v;$$('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));$('#vt').textContent=TITLES[v];const el=$('#view');el.innerHTML='';V[v].mount(el);V[v].update();navDots();const st=history.state||{};if(location.hash!=='#'+v||st.v!==v)try{history.replaceState({...st,v,d:st.d||0},'','#'+v)}catch(e){}backVis();scrollTo(0,0)}
+function go(v){if(!ME)return;if(v==='staff')v='settings';const ok=NAV.filter(n=>can(n[2])).map(n=>n[0]);if(!ok.includes(v))v=ok[0];if(v===VIEW&&$('#view')&&$('#view').childElementCount){backVis();return}VIEW=v;$$('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));$('#vt').textContent=TITLES[v];const el=$('#view');el.innerHTML='';V[v].mount(el);V[v].update();navDots();const st=history.state||{};if(location.hash!=='#'+v||st.v!==v)try{history.replaceState({...st,v,d:st.d||0},'','#'+v)}catch(e){}backVis();scrollTo(0,0)}
 function backVis(){const b=$('#backBtn');if(b)b.hidden=VIEW==='sell'&&!((history.state||{}).d>0)}
 function navTo(v){if(v===VIEW)return;try{history.pushState({v,d:((history.state||{}).d||0)+1},'','#'+v)}catch(e){location.hash=v;return}go(v)}
 addEventListener('popstate',()=>{if(IGN>0){IGN--;if(!IGN)HPEND.splice(0).forEach(f=>f());return}if(MODALS.length){const t=MODALS[MODALS.length-1];t.viaPop=true;t.close()}if(ME)go((location.hash||'#sell').slice(1))});
@@ -631,13 +636,29 @@ async function voidSale(id){const s=allSales().find(x=>x.id===id);if(!s||s.void)
 toast('پسوولە هەڵوەشایەوە')}catch(e){if(e&&e.code==='already')toast('ئەم پسوولەیە پێشتر هەڵوەشاوەتەوە','err');else errToast(e)}}
 
 /* ---------- STAFF + SETTINGS ---------- */
-V.staff={mount(el){el.innerHTML=`<section class="card"><div class="hrow"><h3 style="margin:0">کارمەندەکان</h3>${READONLY?'':'<button class="btn tag" data-act="newStaff">+ شاگردی نوێ</button>'}</div><div class="tw" id="stl"></div></section>
- <div class="two"><section class="card"><h3>ڕێکخستنی دوکان</h3><form class="form" id="shf"><label class="f">ناوی دوکان<input class="in" name="shop" value="${esc(D.set.shop||'')}"></label><div class="acts" style="margin:0"><button class="btn">پاشەکەوت</button></div></form></section>
- <section class="card"><h3>پاشەکەوتکردنی داتا</h3><p class="hint" style="margin:0">هەموو داتاکان لە فایەربەیس پاشەکەوت دەکرێن و لە هەر مۆبایل و کۆمپیوتەرێک دەبینرێن. ئەگەر ئینتەرنێت نەما، فرۆشتن هەر کار دەکات و دواتر خۆی دەنێردرێت. پسوولەکان بە کاتی ئامێرەکەت تۆمار دەکرێن.</p></section></div>`;
- $('#shf').onsubmit=async e=>{e.preventDefault();const v=e.target.elements.shop.value.trim();if(!v)return;db.doc('meta/settings').set({shop:v,upd:Date.now()},{merge:true}).catch(errToast);toast('پاشەکەوت کرا')}},
+V.settings={mount(el){const own=ME.role==='owner';const em=ME.email||(auth.currentUser&&auth.currentUser.email)||'';
+ el.innerHTML=`<section class="card"><h3>ئەکاونتەکەم</h3><div class="acc"><div class="av">${esc(String(ME.name||'?').slice(0,1))}</div><div><b>${esc(ME.name)}</b><div class="sub m">${esc(em)}</div><span class="bd ${own?'ok':'gray'}">${own?'خاوەن دوکان':'شاگرد'}</span></div></div>
+  ${own?'':`<p class="hint">دەسەڵاتەکانت: ${PERMS.filter(p=>(ME.perms||{})[p[0]]).map(p=>esc(p[1])).join('، ')||'—'}</p>`}
+  <div class="acts"><button class="btn" data-act="pwChange">${ICON.key}<span>گۆڕینی پاسوۆرد</span></button><button class="btn" data-act="pwForgot">پاسوۆردم لەبیرچووە</button>${own?`<button class="btn" data-act="editStaff" data-id="${esc(ME.id)}">گۆڕینی ناو</button>`:''}</div></section>
+ ${own?`<section class="card"><div class="hrow"><h3 style="margin:0">شاگردەکان</h3><button class="btn tag" data-act="newStaff">+ شاگردی نوێ</button></div><div class="tw" id="stl"></div></section>
+ <section class="card"><h3>ڕێکخستنی دوکان</h3><form class="form" id="shf"><label class="f">ناوی دوکان<input class="in" name="shop" value="${esc(D.set.shop||'')}"></label><div class="acts" style="margin:0"><button class="btn">پاشەکەوت</button></div></form></section>`:''}
+ <section class="card"><h3>زانیاری</h3><p class="hint" style="margin:0 0 8px">هەموو داتاکان لە فایەربەیس پاشەکەوت دەکرێن و لە هەر مۆبایل و کۆمپیوتەرێک دەبینرێن. ئەگەر ئینتەرنێت نەما، فرۆشتن هەر کار دەکات و دواتر خۆی دەنێردرێت.</p><p class="hint" style="margin:0">بۆ دانانی وەک ئەپ لەسەر شاشەی مۆبایل: لە <bdi>Chrome</bdi> ⋮ ← <bdi>Add to Home screen</bdi>، لە <bdi>Safari</bdi> <bdi>Share</bdi> ← <bdi>Add to Home Screen</bdi>.</p></section>
+ <section class="card"><button class="btn danger big" data-act="logoutAsk">${ICON.out}<span>چوونەدەرەوە لە ئەکاونت</span></button></section>`;
+ const f=$('#shf');if(f)f.onsubmit=e=>{e.preventDefault();const v=e.target.elements.shop.value.trim();if(!v)return;db.doc('meta/settings').set({shop:v,upd:Date.now()},{merge:true}).catch(errToast);toast('پاشەکەوت کرا')}},
  update(){if(!$('#stl'))return;const t0=dkey(Date.now());const td={};for(const s of flat(D.salesB))if(!s.void&&dkey(s.at)===t0)td[s.by]=(td[s.by]||0)+s.total;
  const l=[...(D.acc||[])].sort((a,b)=>(a.role==='owner'?-1:0)-(b.role==='owner'?-1:0)||(a.at||0)-(b.at||0));
  $('#stl').innerHTML=`<table class="stack"><thead><tr><th>ناو</th><th>ئیمەیڵ</th><th>دەسەڵاتەکان</th><th class="n">فرۆشتنی ئەمڕۆ</th><th></th></tr></thead><tbody>${l.map(a=>`<tr><td><b>${esc(a.name)}</b> ${a.role==='owner'?'<span class="bd ok">خاوەن</span>':a.active===false?'<span class="bd out">ناچالاک</span>':''}</td><td><span class="m">${esc(a.email)}</span></td><td class="sub">${a.role==='owner'?'هەموو شتێک':PERMS.filter(p=>(a.perms||{})[p[0]]).map(p=>esc(p[1])).join('، ')||'—'}</td><td class="n">${M(td[a.id]||0)}</td><td>${READONLY?'':`<button class="btn sm" data-act="editStaff" data-id="${esc(a.id)}">دەستکاری</button>`}</td></tr>`).join('')}</tbody></table>`}};
+function pwForm(){const u=auth.currentUser;const m=modal(`<h3>گۆڕینی پاسوۆرد</h3><form class="form" id="pwf"><label class="f">پاسوۆردی ئێستا<input class="in" type="password" dir="ltr" name="cur" required autocomplete="current-password"></label><label class="f">پاسوۆردی نوێ (لانیکەم ٦ پیت)<input class="in" type="password" dir="ltr" name="nw" required autocomplete="new-password"></label><label class="f">دووبارە پاسوۆردی نوێ<input class="in" type="password" dir="ltr" name="nw2" required autocomplete="new-password"></label><label class="chk"><input type="checkbox" data-l="show"> پیشاندانی پاسوۆرد</label><p class="err" id="pwe"></p><div class="acts"><button class="btn tag">گۆڕین</button><button type="button" class="btn ghost" data-close>داخستن</button></div><p class="hint">پاسوۆردی ئێستات لەبیرچووە؟ <button type="button" class="linkbtn" data-l="forgot">ئیمەیڵی گۆڕینم بۆ بنێرە</button></p></form>`);
+ const fm=$('#pwf',m.el),err=t=>$('#pwe',m.el).textContent=t;
+ fm.querySelector('[data-l="show"]').onchange=e=>$$('input[name=cur],input[name=nw],input[name=nw2]',fm).forEach(i=>{i.type=e.target.checked?'text':'password'});
+ fm.querySelector('[data-l="forgot"]').onclick=()=>{m.close();sendReset()};
+ fm.onsubmit=async e=>{e.preventDefault();const g=n=>fm.elements[n].value;const cur=g('cur'),nw=g('nw');
+  if(nw.length<6)return err(AUTHERR['auth/weak-password']);if(nw!==g('nw2'))return err('پاسوۆردە نوێیەکان وەک یەک نین');if(nw===cur)return err('پاسوۆردی نوێ دەبێت جیاواز بێت لە پاسوۆردی ئێستا');
+  if(!u)return err('دووبارە بچۆ ژوورەوە');if(!navigator.onLine)return err(AUTHERR['auth/network-request-failed']);
+  const b=fm.querySelector('.btn.tag');b.disabled=true;err('');
+  try{await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,cur));await u.updatePassword(nw);m.close();toast('پاسوۆرد گۆڕدرا ✓')}
+  catch(x){b.disabled=false;err(['auth/wrong-password','auth/invalid-credential','auth/invalid-login-credentials'].includes(x&&x.code)?'پاسوۆردی ئێستا هەڵەیە':authErr(x))}}}
+function sendReset(){const em=(auth.currentUser&&auth.currentUser.email)||ME.email;if(!em)return;auth.sendPasswordResetEmail(em).then(()=>toast('ئیمەیڵی گۆڕینی پاسوۆرد نێردرا بۆ '+em+'. سەیری Inbox و Spam بکە.')).catch(x=>toast(authErr(x),'err'))}
 function staffForm(a){const isNew=!a,own=a&&a.role==='owner';const pm=a?.perms||{sell:true};
  const m=modal(`<h3>${isNew?'شاگردی نوێ':'دەستکاری: '+esc(a.name)}</h3><form class="form" id="stf"><div class="grid2"><label class="f">ناو *<input class="in" name="name" required value="${esc(a?.name||'')}" autofocus></label><label class="f">ئیمەیڵ *<input class="in" name="email" type="email" dir="ltr" ${isNew?'required':'readonly'} value="${esc(a?.email||'')}" autocomplete="off"></label>${isNew?'<label class="f">پاسوۆرد * (لانیکەم ٦ پیت)<input class="in" name="pw" type="password" dir="ltr" autocomplete="new-password" required></label>':''}</div>
  ${own?'<p class="hint">خاوەن دوکان هەموو دەسەڵاتێکی هەیە.</p>':`<h4>دەسەڵاتەکان</h4><div class="grid2" style="gap:0 12px">${PERMS.map(([k,t])=>`<label class="chk"><input type="checkbox" name="p_${k}" ${pm[k]?'checked':''}> ${esc(t)}</label>`).join('')}</div>${isNew?'':`<label class="chk"><input type="checkbox" name="active" ${a.active!==false?'checked':''}> ئەکاونت چالاکە (دەتوانێت بچێتە ژوورەوە)</label>`}`}
@@ -673,7 +694,9 @@ const ACT={logout:()=>logout(),
  pst:b=>{PF.st=b.dataset.k;drawProds()},
  newCust:()=>custForm(null),openCust:b=>custSheet(b.dataset.id),payCust:b=>moneyForm(b.dataset.id,'pay'),addDebt:b=>moneyForm(b.dataset.id,'debt'),editCust:b=>{MODALS.slice().forEach(x=>x.close());custForm(D.cust.find(c=>c.id===b.dataset.id))},
  rng:b=>{RS.k=b.dataset.k;ensureOld(rangeOf()[0]);V.reports.update()},voidSale:b=>voidSale(b.dataset.id),
- newStaff:()=>staffForm(null),editStaff:b=>staffForm((D.acc||[]).find(a=>a.id===b.dataset.id))};
+ newStaff:()=>staffForm(null),
+ pwChange:()=>pwForm(),pwForgot:async()=>{if(await ask('ئیمەیڵێکی گۆڕینی پاسوۆرد بنێردرێت بۆ '+((auth.currentUser&&auth.currentUser.email)||ME.email)+'؟','ناردن'))sendReset()},
+ logoutAsk:async()=>{if(await ask('دڵنیایت دەتەوێت لە ئەکاونتەکەت بچیتە دەرەوە؟','چوونەدەرەوە',true))logout()},editStaff:b=>staffForm((D.acc||[]).find(a=>a.id===b.dataset.id))};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const f=ACT[b.dataset.act];if(!f)return;e.stopPropagation();if(READONLY&&WR.has(b.dataset.act))return toast('تۆ تەنها دەتوانیت ببینیت','err');f(b,e)});
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset.ch==='cq'){const x=C.items[+t.dataset.i];if(!x)return;x.q=num(t.value);const p=PIDX.get(x.pid);const lt=$('#lt'+t.dataset.i);if(lt&&p)lt.textContent=money(p.units[x.u].p*x.q);drawTotals()}});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.ch==='cu'){const x=C.items[+t.dataset.i];if(x){x.u=+t.value;drawCart()}}if(t.dataset.ch==='cq'){const x=C.items[+t.dataset.i];if(x&&!(x.q>0)){C.items.splice(+t.dataset.i,1)}drawCart()}});
