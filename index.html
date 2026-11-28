@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>سیستەمی فرۆشتن و کۆگا</title>
 <meta name="theme-color" content="#14432f">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAAEEElEQVR4Xu3dwY3TQBiGYRZRAIflSA0ratgL7VAJ7dAFRXDkQgeLnCjZZNeJZ2wn8sz3PEeSCGX8v56JRMjD4/PTywcI9TH0fcOOAIgmAKIJgGgCIJoAiCYAogmAaAIgmgCIJgCiCYBoAiCaAIgmAKIJgGgCIJoAiCYAogmAaAIgmgCIJgCiCYBoAiCaAIgmAKIJgGgCIJoAiCYAogmAaAIgmgCIJgCiCYBoAiCaAIgmAKIJgGgCIJoAiCYAogmAaAIg2qeEd//35+eEt7nz5ce/s/c6vPe3f8arh8fnp5ceFyRp6C8ZBv+wDiIY1+URyPDvWYdpXe0ALvh1doH3utkBDP80a9RpAC5sOWt1rpsdAOZoPgB3tHrW7FXTAbiQ81m7vaYDgKUEEMwu0PAO4OKtI30d7QBERyAAogmAndSjkAA4SoxAAJxJi0AARBMA7yTtAgJgVEoEAiCaALgoYRcQAFf1HoEAmNRzBBH/L9CYr99/X7zwf359O3vs7XOnHj819dyljy/5u2j4X4NyX73uAo5AFOsxAgEQTQBU6W0XEADVeopAAMzSSwQCIJoAmK2HXUAALNJ6BAIgmgBYrOVdQACsotUIBMBqWoxAAEQTAKtqbRcQAKtrKQIBcBOtRBD7jTCuG/tJ1VaGuoYdgDPD4F/6PeFrj41pIRgBcFT6Q9qlzxtsPQIBsFMz1HOev1UCoHr4D0qj2fIuIADuYqsRCCBc6V38kprXbzECARBNANzV1nYBAXBXNUemexAA0QQQbumRpOb1W7v7DwTAXWxx+AXATs1d/FTp67Y6/ALgqHSYD2qfv1WOQFQPdc3wb/nuP/B9AEaPNWt8H2Drwy8ALqq5y7fMEYibaOHu70MwN9HK8AuA1bU0/AIgns8ArKa1u78dgNW0OPwCYBWtDr8AiOczAIu0fPe3A7BI68MvAOI5AjFLD3d/OwCz9DL8AqBaT8MvAOL5DECx3u7+dgCK9Tj8g4fH56eX4lXYkJRvLG1FrwE4AjGp1+F3BGJSz8MvAK7qffgFQDyfARiVcPe3AxA9/AIgniMQZ1KOPgcC4Cht+B2BiB5+ARDPEYjIo0/znwESz6u3kL6OdoBg6cPvMwDxmt4B3MHms3Z7TQcwcCHrWbNXzQcAS3QRgDtaOWt1rosAHIXKGP73mv1S/DW+MP+e4R/XzQ5wysXesw7Tuv2l+NOLn7QjjA29EC7r8ggEpbo8AkEpARBNAEQTANEEQDQBEE0ARBMA0QRANAEQTQBEEwDRBEA0ARBNAEQTANEEQDQBEE0ARBMA0QRANAEQTQBEEwDRBEA0ARBNAEQTANEEQDQBEE0ARBMA0QRANAEQTQBEEwDRBEA0ARBNAEQTANEEQDQBEE0ARBMA0f4Dnb/cfT7jSekAAAAASUVORK5CYII=">
@@ -711,6 +712,7 @@ document.addEventListener('keydown',e=>{const t=e.target;if(!isScanField(t))retu
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&MODALS.length){MODALS[MODALS.length-1].close();return}
  if(!ME||VIEW!=='sell'||MODALS.length)return;const a=document.activeElement;if(a&&a.matches('input,select,textarea,[contenteditable]'))return;if(e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey)$('#scan')?.focus()});
 init();
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
 </script>
 </body>
